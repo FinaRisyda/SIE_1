@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Informasi Eksekutif - Pemenuhan Daging</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        h2 {
+            color: #3498db;
+            font-size: 22px;
+            margin-bottom: 20px;
+        }
+        
+        .what-if-section {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .what-if-title {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+        
+        .what-if-button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .what-if-button:hover {
+            background-color: #2980b9;
+        }
+        
+        .fulfillment-container {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+        }
+        
+        .fulfillment-box {
+            flex: 1;
+            padding: 15px;
+            background-color: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin: 0 10px;
+        }
+        
+        .fulfillment-title {
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        
+        .chart-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .chart-item {
+            width: 120px;
+            height: 120px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .chart-label {
+            position: absolute;
+            bottom: 10px;
+            text-align: center;
+            width: 100%;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .chart-bar {
+            width: 20px;
+            background-color: #3498db;
+            border-radius: 2px;
+            margin: 0 2px;
+        }
+        
+        .map-container {
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        #svg-container {
+            width: 100%;
+            overflow: auto;
+            border: 2px dashed #3498db;
+            border-radius: 6px;
+            padding: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        #svg-container svg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+        
+        /* CSS untuk peta SVG */
+        .provinsi {
+            fill: #e8f4fc;
+            stroke: #3498db;
+            stroke-width: 1.5;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .provinsi:hover {
+            fill: #3498db;
+            stroke: #2980b9;
+            stroke-dasharray: 0; /* Hilangkan putus-putus saat hover */
+        }
+        
+        .map-label {
+            font-size: 10px;
+            fill: #2c3e50;
+            pointer-events: none;
+            font-weight: 600;
+        }
+        
+        /* Modal styles untuk peta */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(3, 12, 34, 0.45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            max-width: 420px;
+            width: 92%;
+            box-shadow: 0 10px 30px rgba(2, 6, 23, 0.18);
+            text-align: left;
+        }
+        
+        .modal h3 {
+            margin: 0 0 8px 0;
+            color: #092037;
+        }
+        
+        .modal p {
+            margin: 0 0 16px 0;
+            color: #6c7a89;
+            font-size: 14px;
+        }
+        
+        .btns {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: 0;
+            cursor: pointer;
+        }
+        
+        .btn.ghost {
+            background: transparent;
+            color: #6c7a89;
+        }
+        
+        .btn.primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        @media (max-width: 768px) {
+            .fulfillment-container {
+                flex-direction: column;
+            }
+            
+            .fulfillment-box {
+                margin: 10px 0;
+            }
+            
+            .chart-container {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>SISTEM INFORMASI EKSEKUTIF</h1>
+            <h2>PEMENUHAN DAGING</h2>
+        </header>
+        
+        <div class="what-if-section">
+            <button class="what-if-button">Analisis What If</button>
+        </div>
+        
+        <div class="fulfillment-container">
+            <div class="fulfillment-box">
+                <div class="fulfillment-title">Pemenuhan Terkecil</div>
+                <div class="chart-container">
+                    <div class="chart-item">
+                        <div class="chart-bar" style="height: 30px;"></div>
+                        <div class="chart-label">Provinsi A</div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-bar" style="height: 45px;"></div>
+                        <div class="chart-label">Provinsi B</div>
+                    </div>
+                    <div class="chart-item">
+
+                        <div class="chart-bar" style="height: 15px;"></div>
+                        <div class="chart-label">Provinsi C</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="fulfillment-box">
+                <div class="fulfillment-title">Pemenuhan Terbesar</div>
+                <div class="chart-container">
+                    <div class="chart-item">
+                        <div class="chart-bar" style="height: 60px;"></div>
+                        <div class="chart-label">Provinsi X</div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-bar" style="height: 75px;"></div>
+                        <div class="chart-label">Provinsi Y</div>
+                    </div>
+                    <div class="chart-item">
+                        <div class="chart-bar" style="height: 80px;"></div>
+                        <div class="chart-label">Provinsi Z</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="map-container">
+            <div id="svg-container">
+                <!-- Peta Indonesia SVG -->
+                <svg baseprofile="tiny" height="400" stroke="#3498db" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" version="1.2" viewbox="0 0 1000 500" width="100%" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Sumatera -->
+                    <path class="provinsi" d="M200,150 L250,140 L280,160 L300,180 L320,200 L340,220 L360,240 L380,260 L400,280 L420,300 L440,320 L460,340 L480,360 L500,380 L520,400 L540,420 L560,440 L580,460 L600,480 L620,500 L200,500 Z" id="sumatera" data-name="Sumatera"></path>
+                    
+                    <!-- Jawa -->
+                    <path class="provinsi" d="M500,380 L520,360 L540,340 L560,320 L580,300 L600,280 L620,260 L640,240 L660,220 L680,200 L700,180 L720,160 L740,140 L760,120 L780,100 L800,80 L820,60 L840,40 L860,20 L880,40 L900,60 L920,80 L940,100 L960,120 L980,140 L1000,160 L1000,500 L500,500 Z" id="jawa" data-name="Jawa"></path>
+                    
+                    <!-- Kalimantan -->
+                    <path class="provinsi" d="M600,100 L620,80 L640,60 L660,40 L680,20 L700,40 L720,60 L740,80 L760,100 L780,120 L800,140 L820,160 L840,180 L860,200 L880,220 L900,240 L920,260 L940,280 L960,300 L980,320 L1000,340 L1000,500 L600,500 Z" id="kalimantan" data-name="Kalimantan"></path>
+                    
+                    <!-- Sulawesi -->
+                    <path class="provinsi" d="M800,300 L820,280 L840,260 L860,240 L880,220 L900,200 L920,180 L940,160 L960,140 L980,120 L1000,100 L1000,500 L800,500 Z" id="sulawesi" data-name="Sulawesi"></path>
+                    
+                    <!-- Papua -->
+                    <path class="provinsi" d="M900,100 L920,80 L940,60 L960,40 L980,20 L1000,0 L1000,500 L900,500 Z" id="papua" data-name="Papua"></path>
+                    
+                    <!-- Labels -->
+                    <text class="map-label" x="350" y="300">Sumatera</text>
+                    <text class="map-label" x="750" y="300">Jawa</text>
+                    <text class="map-label" x="800" y="150">Kalimantan</text>
+                    <text class="map-label" x="900" y="400">Sulawesi</text>
+                    <text class="map-label" x="950" y="250">Papua</text>
+                </svg>
+                
+                <!-- Modal untuk peta interaktif -->
+                <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+                    <div class="modal" role="document">
+                        <h3 id="modalTitle">Konfirmasi</h3>
+                        <p id="modalMessage">Menuju ke ...</p>
+                        <div class="btns">
+                            <button id="cancelBtn" class="btn ghost">Batal</button>
+                            <button id="goBtn" class="btn primary">Lanjut</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Fungsi untuk tombol What If
+        document.querySelector('.what-if-button').addEventListener('click', function() {
+            alert('Analisis What If sedang dijalankan...');
+            // Di sini Anda dapat menambahkan logika untuk analisis What If
+        });
+
+        // JavaScript untuk peta interaktif
+        (function(){
+            const svg = document.querySelector('svg');
+            if(!svg) return;
+
+            // Setup modal behavior
+            const backdrop = document.getElementById('modalBackdrop');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalMessage = document.getElementById('modalMessage');
+            const cancelBtn = document.getElementById('cancelBtn');
+            const goBtn = document.getElementById('goBtn');
+
+            function openModal(name, filename){
+                modalTitle.textContent = 'Konfirmasi menuju daerah';
+                modalMessage.textContent = `Kamu akan menuju: ${name}. Klik "Lanjut" untuk membuka form ${filename}`;
+                backdrop.style.display = 'flex';
+                goBtn.onclick = function(){ 
+                    alert(`Membuka form untuk: ${name}`);
+                    closeModal(); 
+                };
+                cancelBtn.onclick = closeModal;
+                document.onkeydown = function(e){ if(e.key==='Escape') closeModal(); };
+            }
+            
+            function closeModal(){
+                backdrop.style.display = 'none';
+                document.onkeydown = null;
+            }
+
+            // Attach click handlers to provinces
+            const provinces = document.querySelectorAll('.provinsi');
+            provinces.forEach(province => {
+                province.addEventListener('click', function() {
+                    const name = this.getAttribute('data-name') || 'Daerah';
+                    const id = this.getAttribute('id') || 'unknown';
+                    const filename = `form_${id}.html`;
+                    openModal(name, filename);
+                });
+            });
+
+            // Close modal when clicking outside
+            backdrop.addEventListener('click', function(e) {
+                if (e.target === backdrop) {
+                    closeModal();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
